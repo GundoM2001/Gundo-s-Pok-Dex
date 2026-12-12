@@ -10,7 +10,7 @@ import com.example.pokedexapp.domain.model.PokemonResults
 import com.example.pokedexapp.domain.model.PokemonSpecies
 import com.example.pokedexapp.domain.model.TypeDetails
 import com.example.pokedexapp.domain.repository.PokemonRepository
-import android.util.LruCache
+import androidx.collection.LruCache
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope

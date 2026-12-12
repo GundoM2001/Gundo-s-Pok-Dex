@@ -7,6 +7,7 @@ import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import com.example.pokedexapp.data.local.entities.TeamPokemonEntity
 import com.example.pokedexapp.domain.model.*
+import com.example.pokedexapp.domain.repository.ItemsRepository
 import com.example.pokedexapp.domain.repository.PokemonRepository
 import com.example.pokedexapp.domain.repository.TeamRepository
 import io.mockk.*
@@ -23,6 +24,7 @@ import org.junit.Test
 class PokemonCustomizationViewModelTest {
 
     private val pokemonRepository: PokemonRepository = mockk()
+    private val itemsRepository: ItemsRepository = mockk(relaxed = true)
     private val teamRepository: TeamRepository = mockk()
     private val savedStateHandle: SavedStateHandle = SavedStateHandle()
     private lateinit var viewModel: PokemonCustomizationViewModel
@@ -57,12 +59,19 @@ class PokemonCustomizationViewModelTest {
         Dispatchers.resetMain()
     }
 
+    private fun createViewModel() = PokemonCustomizationViewModel(
+        pokemonRepository = pokemonRepository,
+        itemsRepository = itemsRepository,
+        teamRepository = teamRepository,
+        savedStateHandle = savedStateHandle
+    )
+
     @Test
     fun `initialization should load pokemon data`() = runTest {
         coEvery { pokemonRepository.getPokemonDetails(any()) } returns mockPokemon
         coEvery { pokemonRepository.getPokemonSpecies(any()) } returns mockSpecies
 
-        viewModel = PokemonCustomizationViewModel(pokemonRepository, teamRepository, savedStateHandle)
+        viewModel = createViewModel()
         advanceUntilIdle()
 
         viewModel.state.test {
@@ -83,7 +92,7 @@ class PokemonCustomizationViewModelTest {
         coEvery { pokemonRepository.getPokemonSpecies(any()) } returns mockSpecies
         every { teamRepository.getTeamMember(memberId) } returns flowOf(existingMember)
 
-        viewModel = PokemonCustomizationViewModel(pokemonRepository, teamRepository, savedStateHandle)
+        viewModel = createViewModel()
         advanceUntilIdle()
 
         viewModel.state.test {
@@ -97,7 +106,7 @@ class PokemonCustomizationViewModelTest {
     fun `onNicknameChanged should update state`() = runTest {
         coEvery { pokemonRepository.getPokemonDetails(any()) } returns mockPokemon
         coEvery { pokemonRepository.getPokemonSpecies(any()) } returns mockSpecies
-        viewModel = PokemonCustomizationViewModel(pokemonRepository, teamRepository, savedStateHandle)
+        viewModel = createViewModel()
         advanceUntilIdle()
 
         viewModel.onNicknameChanged("New Nickname")
@@ -109,7 +118,7 @@ class PokemonCustomizationViewModelTest {
     fun `onLevelChanged should update state if valid`() = runTest {
         coEvery { pokemonRepository.getPokemonDetails(any()) } returns mockPokemon
         coEvery { pokemonRepository.getPokemonSpecies(any()) } returns mockSpecies
-        viewModel = PokemonCustomizationViewModel(pokemonRepository, teamRepository, savedStateHandle)
+        viewModel = createViewModel()
         advanceUntilIdle()
 
         viewModel.onLevelChanged(50)
@@ -123,7 +132,7 @@ class PokemonCustomizationViewModelTest {
     fun `onMoveSelected should handle unique move logic`() = runTest {
         coEvery { pokemonRepository.getPokemonDetails(any()) } returns mockPokemon
         coEvery { pokemonRepository.getPokemonSpecies(any()) } returns mockSpecies
-        viewModel = PokemonCustomizationViewModel(pokemonRepository, teamRepository, savedStateHandle)
+        viewModel = createViewModel()
         advanceUntilIdle()
 
         viewModel.onMoveSelected(1, "Tackle")
@@ -144,7 +153,7 @@ class PokemonCustomizationViewModelTest {
         every { teamRepository.getTeamMember(memberId) } returns flowOf(existingMember)
         coEvery { teamRepository.updateTeamMember(any()) } just Runs
 
-        viewModel = PokemonCustomizationViewModel(pokemonRepository, teamRepository, savedStateHandle)
+        viewModel = createViewModel()
         advanceUntilIdle()
 
         var successCalled = false
